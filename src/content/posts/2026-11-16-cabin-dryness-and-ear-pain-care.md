@@ -7,11 +7,11 @@ tags: ["機内環境", "耳の痛み", "乾燥対策"]
 affiliate: ["amazon"]
 photo:
   src: "/photos/posts/cabin-dryness-and-ear-pain-care.webp"
-  alt: "エコノミークラスの機内。多くの乗客が座席に座り、トレイに水のボトルが置かれている"
-  author: "Beyond My Ken"
+  alt: "エコノミークラスの機内。窓側から光が入る座席が並び、通路の先に客室乗務員の姿が見える"
+  author: "N509FZ"
   license: "CC BY-SA 4.0"
   licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
-  source: "https://commons.wikimedia.org/wiki/File:Interior_of_Air_France_A380_lower_deck_economy_cabin.jpg"
+  source: "https://commons.wikimedia.org/wiki/File:Economy_class_cabin_of_B-2447_(20190717123138).jpg"
 photos:
   - id: "earplugs"
     src: "/photos/posts/cabin-dryness-and-ear-pain-care-earplugs.webp"
