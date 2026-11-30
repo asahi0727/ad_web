@@ -14,6 +14,6 @@ const year = new Date().getFullYear();
       <a href={withBase('/contact/')}>お問い合わせ</a>
       <a href={withBase('/rss.xml')}>RSS</a>
     </nav>
-    <p>© {year} {siteConfig.title}</p>
+    <p>運営: <a href={withBase('/about/')}>{siteConfig.operatorName}</a> · © {year} {siteConfig.title}</p>
   </div>
 </footer>

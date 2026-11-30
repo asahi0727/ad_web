@@ -17,9 +17,21 @@ interface Props {
   currentCategory?: Category;
   /** カテゴリ以外のナビ項目(道具箱)に現在位置を出す */
   currentNav?: 'tools';
+  /** 追加の構造化データ(JSON-LD)。記事ページが Article を渡す */
+  schema?: Record<string, unknown>;
 }
 
-const { title, description, path = '/', wide = false, currentCategory, currentNav } = Astro.props;
+const { title, description, path = '/', wide = false, currentCategory, currentNav, schema } = Astro.props;
+const siteUrl = Astro.site ? new URL(withBase('/'), Astro.site).href : withBase('/');
+const siteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteConfig.title,
+  url: siteUrl,
+  description: siteConfig.description,
+  inLanguage: siteConfig.lang,
+  publisher: { '@type': 'Organization', name: siteConfig.title, url: siteUrl },
+};
 const canonical = Astro.site ? new URL(withBase(path), Astro.site).href : withBase(path);
 const fullTitle = path === '/' ? siteConfig.title : `${title} | ${siteConfig.title}`;
 const ogType = path.startsWith('/posts/') ? 'article' : 'website';
@@ -45,6 +57,7 @@ const ogType = path.startsWith('/posts/') ? 'article' : 'website';
     <meta property="og:url" content={canonical}>
     <meta property="og:site_name" content={siteConfig.title}>
     <meta name="twitter:card" content="summary">
+    <script type="application/ld+json" set:html={JSON.stringify(path === '/' ? siteSchema : schema ?? siteSchema)}></script>
     {siteConfig.adsense.client && (
       <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsense.client}`} crossorigin="anonymous" is:inline></script>
     )}

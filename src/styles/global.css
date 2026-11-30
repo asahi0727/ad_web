@@ -302,3 +302,10 @@ main { flex: 1; padding: 2.25rem 0 3.5rem; }
   .sign-nav a:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   .tool-form__row, .tool-form__row--3 { grid-template-columns: 1fr; }
 }
+
+/* ---------- 運営者情報 ---------- */
+.profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem; margin: 0 0 2rem; }
+.profile div { background: var(--floor); border-left: 6px solid var(--navy); padding: 0.6rem 0.9rem; }
+.profile dt { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); }
+.profile dd { margin: 0; font-weight: 700; }
+.about-body h2, main > h2 { font-size: 1.35rem; font-weight: 900; margin: 2.5rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 4px solid var(--yellow); }

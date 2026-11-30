@@ -27,8 +27,22 @@ const path = postPath(entry.id);
 const rawBody = await Astro.slots.render('default');
 const body = transformBody(rawBody, siteConfig, import.meta.env.BASE_URL, photos);
 const leadPhoto = photo ? renderPhotoFigure(photo) : '';
+const absolute = (p: string) => (Astro.site ? new URL(withBase(p), Astro.site).href : withBase(p));
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  mainEntityOfPage: absolute(path),
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  inLanguage: siteConfig.lang,
+  author: { '@type': 'Person', name: siteConfig.operatorName, url: absolute('/about/') },
+  publisher: { '@type': 'Organization', name: siteConfig.title, url: absolute('/') },
+  ...(photo ? { image: absolute(photo.src) } : {}),
+};
 ---
-<BaseLayout title={title} description={description} path={path} currentCategory={category}>
+<BaseLayout title={title} description={description} path={path} currentCategory={category} schema={articleSchema}>
   <header class="sign-panel" slot="before-main" style={`background-image:url(${withBase(PHOTOS[category].src)})`}>
     <div class="container sign-panel__inner">
       <div>
