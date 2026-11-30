@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DepartureBoard from '../components/DepartureBoard.astro';
 import PostRow from '../components/PostRow.astro';
+import ToolCards from '../components/ToolCards.astro';
 import { siteConfig } from '../../site.config';
 import { CATEGORIES, CATEGORY_KEYS } from '../lib/categories';
 import { sortByDateDesc } from '../lib/posts';
@@ -32,6 +33,12 @@ const counts = Object.fromEntries(CATEGORY_KEYS.map((key) => [key, posts.filter(
         </li>
       ))}
     </ul>
+  </section>
+
+  <section class="section" aria-labelledby="tools-title">
+    <h2 class="section-title" id="tools-title">道具箱</h2>
+    <p class="section-lead">数値を入れて確かめる小さな計算ツールです。<a href={withBase('/tools/')}>道具箱の一覧</a></p>
+    <ToolCards />
   </section>
 
   <section class="section" aria-labelledby="all-title">

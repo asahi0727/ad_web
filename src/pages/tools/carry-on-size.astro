@@ -1,0 +1,106 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { TOOLS } from '../../lib/tools/index';
+import { RULES } from '../../lib/tools/carry-on';
+
+const tool = TOOLS.find((t) => t.id === 'carry-on-size')!;
+---
+<ToolLayout tool={tool}>
+  <div class="tool">
+    <form class="tool-form" id="carryon-form" novalidate>
+      <fieldset>
+        <legend>かばんの大きさ(cm)</legend>
+        <p class="tool-form__hint">キャスターや持ち手を含めた外寸を測ります。順番は気にしなくて大丈夫です。</p>
+        <div class="tool-form__row tool-form__row--3">
+          <label>1 辺目<input type="number" name="d1" inputmode="decimal" min="1" step="0.5" value="55" /></label>
+          <label>2 辺目<input type="number" name="d2" inputmode="decimal" min="1" step="0.5" value="40" /></label>
+          <label>3 辺目<input type="number" name="d3" inputmode="decimal" min="1" step="0.5" value="20" /></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>重さ(kg)</legend>
+        <label>中身を入れた状態の重さ(分からなければ空欄)<input type="number" name="weight" inputmode="decimal" min="0" step="0.1" placeholder="例: 7.5" /></label>
+      </fieldset>
+    </form>
+
+    <section class="tool-board" id="carryon-result" aria-live="polite">
+      <noscript><p>この道具は JavaScript が有効なブラウザで動きます。</p></noscript>
+    </section>
+  </div>
+
+  <section class="section">
+    <h2 class="section-title">判定に使っている基準</h2>
+    <table class="tool-table">
+      <thead><tr><th>区分</th><th>各辺の上限</th><th>3 辺合計</th><th>重さ</th><th>補足</th></tr></thead>
+      <tbody>
+        {RULES.map((r) => (
+          <tr>
+            <td>{r.label}</td>
+            <td>{r.dims.join(' × ')} cm</td>
+            <td>{r.sum ? `${r.sum} cm` : '—'}</td>
+            <td>{r.weightKg} kg{r.approximate ? ' 前後' : ''}</td>
+            <td>{r.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>国内線の基準は座席数で 2 段階に分かれていて、大手・中堅航空会社に共通です。各辺の上限と 3 辺合計の上限は両方を満たす必要があるため、55 × 40 × 25 cm のように各辺が上限いっぱいのかばんは、合計で超えることがあります。LCC と国際線は航空会社ごとに違うので、ここでは代表的な範囲を目安として置いています。必ず搭乗する会社の規定を確認してください。</p>
+    <h3>よくあるつまずき</h3>
+    <ul>
+      <li><strong>本体の寸法だけを見て買う</strong>: 商品ページの寸法はキャスターや持ち手を除いていることがあります。実測が確実です。</li>
+      <li><strong>身の回り品を数に入れ忘れる</strong>: 多くの会社は「かばん 1 個 + 身の回り品 1 個」で、LCC は 2 つの合計重量で見ます。</li>
+      <li><strong>小型機の路線で大きめのかばんを持ち込む</strong>: 100 席未満の機材では上限が一段小さくなります。地方路線ではカウンターで預けるよう案内されることがあります。</li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { evaluateCarryOn } from '../../lib/tools/carry-on';
+
+  const form = document.getElementById('carryon-form') as HTMLFormElement;
+  const out = document.getElementById('carryon-result') as HTMLElement;
+  const DIM_NAMES = ['いちばん長い辺', '2 番目の辺', 'いちばん短い辺'];
+
+  function esc(s: string): string {
+    return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+  }
+  function num(name: string): number {
+    const v = String(new FormData(form).get(name) ?? '').trim();
+    return v === '' ? NaN : Number(v);
+  }
+
+  function render() {
+    const weightRaw = String(new FormData(form).get('weight') ?? '').trim();
+    const result = evaluateCarryOn({
+      dims: [num('d1'), num('d2'), num('d3')],
+      weightKg: weightRaw === '' ? undefined : Number(weightRaw),
+    });
+    if ('error' in result) {
+      out.innerHTML = `<p class="tool-board__error">${esc(result.error)}</p>`;
+      return;
+    }
+    const okCount = result.verdicts.filter((v) => v.ok).length;
+    const rows = result.verdicts.map((v) => {
+      const reasons: string[] = [];
+      if (v.overDims.length) reasons.push(v.overDims.map((i) => `${DIM_NAMES[i]}が ${result.sorted[i] - v.rule.dims[i]} cm 超過`).join('、'));
+      if (!v.sumOk && v.rule.sum) reasons.push(`3 辺合計が ${result.sum - v.rule.sum} cm 超過`);
+      if (v.weightOk === false) reasons.push(`重さが上限 ${v.rule.weightKg} kg を超過`);
+      if (v.weightOk === null) reasons.push('重さは未入力');
+      const mark = v.ok ? (v.weightOk === null ? '△' : '○') : '×';
+      const cls = v.ok ? (v.weightOk === null ? 'tool-board__mark--maybe' : 'tool-board__mark--ok') : 'tool-board__mark--ng';
+      return `<li class="tool-board__rule"><span class="tool-board__mark ${cls}">${mark}</span><span><strong>${esc(v.rule.label)}</strong><br>${esc(reasons.join(' / ') || '収まっています')}</span></li>`;
+    }).join('');
+    out.innerHTML = `
+      <div class="tool-board__verdict ${okCount === result.verdicts.length ? 'tool-board__verdict--ok' : okCount > 0 ? 'tool-board__verdict--tight' : 'tool-board__verdict--short'}">
+        <span class="tool-board__verdict-title">${okCount} / ${result.verdicts.length} の区分で持ち込みできそう</span>
+        <span class="tool-board__verdict-body">3 辺 ${esc(result.sorted.join(' × '))} cm、合計 ${esc(String(result.sum))} cm で判定しました。</span>
+      </div>
+      <ul class="tool-board__rules">${rows}</ul>
+      <p class="tool-board__legend">○ 収まる / △ サイズは収まる(重さ未入力) / × 超えている</p>
+    `;
+  }
+
+  form.addEventListener('input', render);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  render();
+</script>

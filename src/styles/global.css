@@ -226,3 +226,79 @@ main { flex: 1; padding: 2.25rem 0 3.5rem; }
   .post-body h2 { font-size: 1.25rem; }
   main { padding-top: 1.75rem; }
 }
+
+/* ---------- 道具箱(計算ツール) ---------- */
+.sign-nav__tools { margin-left: auto; color: var(--yellow); }
+.section-lead { color: var(--ink-soft); margin-bottom: 1rem; }
+.sign-panel--plain .container { padding-bottom: 2rem; }
+.sign-panel__lead { margin: 0; font-size: 0.98rem; opacity: 0.9; max-width: 36em; }
+
+.tool-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.75rem; }
+.tool-cards a { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: center; padding: 0.9rem 1rem; background: var(--floor); border-left: 8px solid var(--navy); color: var(--ink); text-decoration: none; min-height: 88px; }
+.tool-cards a:hover { background: var(--navy); color: #fff; }
+.tool-cards__icon { color: var(--navy); flex: none; }
+.tool-cards a:hover .tool-cards__icon { color: var(--yellow); }
+.tool-cards__name { display: block; font-weight: 900; font-size: 1.05rem; line-height: 1.4; }
+.tool-cards__lead { display: block; font-size: 0.85rem; font-weight: 500; opacity: 0.8; line-height: 1.6; margin-top: 0.2rem; }
+
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-bottom: 2.5rem; }
+.tool-form fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; min-width: 0; }
+.tool-form legend { font-weight: 900; font-size: 1.05rem; padding: 0; margin-bottom: 0.6rem; border-left: 6px solid var(--yellow); padding-left: 0.6rem; }
+.tool-form label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.85rem; }
+.tool-form input[type="time"], .tool-form input[type="number"], .tool-form select { display: block; width: 100%; margin-top: 0.3rem; padding: 0.55rem 0.7rem; font: inherit; font-size: 1rem; font-weight: 500; color: var(--ink); background: #fff; border: 2px solid var(--rule); border-radius: 0; }
+.tool-form input:focus, .tool-form select:focus { border-color: var(--navy); outline: 3px solid var(--yellow); outline-offset: 0; }
+.tool-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: end; }
+.tool-form__row--3 { grid-template-columns: repeat(3, 1fr); }
+.tool-form__hint { font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 0.6rem; }
+.tool-form__choices { margin-bottom: 0.85rem; }
+.tool-form__choices-label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.3rem; }
+.tool-form__choices label, .tool-form__check { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 500; margin: 0 1rem 0.3rem 0; }
+.tool-form input[type="radio"], .tool-form input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--navy); margin: 0; }
+
+.tool-board { background: var(--navy-deep); color: #fff; padding: 1.25rem 1.35rem 1.1rem; border-top: 6px solid var(--yellow); position: sticky; top: 1rem; min-height: 8rem; }
+.tool-board__error { margin: 0; color: var(--yellow); font-weight: 700; }
+.tool-board__verdict { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 1rem; margin-bottom: 1rem; border-left: 8px solid var(--yellow); background: rgba(255, 255, 255, 0.06); }
+.tool-board__verdict--ok { border-color: #5fc96a; }
+.tool-board__verdict--tight { border-color: var(--yellow); }
+.tool-board__verdict--short { border-color: #ff6b6b; }
+.tool-board__verdict-title { font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
+.tool-board__verdict--ok .tool-board__verdict-title { color: #9be3a2; }
+.tool-board__verdict--tight .tool-board__verdict-title { color: var(--yellow); }
+.tool-board__verdict--short .tool-board__verdict-title { color: #ffb3b3; }
+.tool-board__verdict-body { font-size: 0.9rem; opacity: 0.9; }
+.tool-board__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; margin: 0 0 1rem; }
+.tool-board__stats div { background: rgba(255, 255, 255, 0.06); padding: 0.6rem 0.75rem; }
+.tool-board__stats dt { font-size: 0.78rem; opacity: 0.8; font-weight: 500; }
+.tool-board__stats dd { margin: 0; font-size: 1.2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tool-board__table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0 0 0.75rem; }
+.tool-board__table caption { text-align: left; font-weight: 700; font-size: 0.85rem; opacity: 0.85; padding-bottom: 0.3rem; }
+.tool-board__table th, .tool-board__table td { padding: 0.45rem 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.16); text-align: left; vertical-align: top; }
+.tool-board__table th { font-weight: 700; white-space: nowrap; }
+.tool-board__table td:last-child { font-variant-numeric: tabular-nums; }
+.tool-board__mark { display: inline-block; min-width: 1.6rem; text-align: center; font-weight: 900; }
+.tool-board__mark--ok { color: #9be3a2; }
+.tool-board__mark--maybe { color: var(--yellow); }
+.tool-board__mark--ng { color: #ffb3b3; }
+.tool-board__rules { list-style: none; margin: 0 0 0.75rem; padding: 0; font-size: 0.9rem; }
+.tool-board__rule { display: grid; grid-template-columns: 1.8rem 1fr; gap: 0.4rem; padding: 0.5rem 0; border-top: 1px solid rgba(255, 255, 255, 0.16); line-height: 1.6; }
+.tool-board__rule .tool-board__mark { font-size: 1.1rem; }
+.tool-board__notes { margin: 0; padding-left: 1.2rem; font-size: 0.85rem; opacity: 0.9; }
+.tool-board__notes li { margin: 0.3rem 0; }
+.tool-board__legend { margin: 0; font-size: 0.78rem; opacity: 0.75; }
+.tool-disclaimer { padding: 0.85rem 1.1rem; background: var(--floor); font-size: 0.88rem; color: var(--ink-soft); margin: 0 0 2.5rem; }
+.tool-related { margin: 0; padding-left: 1.3rem; }
+.tool-related li { margin: 0.35rem 0; }
+.tool-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; display: block; overflow-x: auto; margin: 0 0 1.25rem; }
+.tool-table th, .tool-table td { border: 1px solid var(--rule); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+.tool-table th { background: var(--navy); color: #fff; font-weight: 700; white-space: nowrap; border-color: var(--navy); }
+
+@media (max-width: 860px) {
+  .tool { grid-template-columns: 1fr; }
+  .tool-board { position: static; }
+}
+@media (max-width: 720px) {
+  .sign-nav__tools { margin-left: 0; }
+  /* 7 項目を 3 列に並べたとき、余った最後の 1 つは横いっぱいにする */
+  .sign-nav a:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .tool-form__row, .tool-form__row--3 { grid-template-columns: 1fr; }
+}

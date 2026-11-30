@@ -1,0 +1,14 @@
+---
+import { renderToolIcon, TOOLS } from '../lib/tools/index';
+import { withBase } from '../lib/url';
+---
+<ul class="tool-cards">
+  {TOOLS.map((t) => (
+    <li>
+      <a href={withBase(t.path)}>
+        <Fragment set:html={renderToolIcon(t, 36, 'tool-cards__icon')} />
+        <span><span class="tool-cards__name">{t.name}</span><span class="tool-cards__lead">{t.lead}</span></span>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCards from '../../components/ToolCards.astro';
+import { withBase } from '../../lib/url';
+---
+<BaseLayout title="道具箱" description="飛行機旅の準備でその場で使える計算ツール。乗り継ぎ時間の余裕、機内持ち込みサイズの可否、搭乗で貯まるマイルの目安を、数値を入れるだけで確認できます。" path="/tools/" currentNav="tools">
+  <h1 class="page-title">道具箱</h1>
+  <p>記事を読むだけでは判断しにくいことを、数値を入れて確かめるための小さな道具です。どれも登録や保存はなく、入力した内容はこのページの中だけで計算します。</p>
+  <ToolCards />
+
+  <section class="section">
+    <h2 class="section-title">使うときの前提</h2>
+    <ul>
+      <li>結果はいずれも「一般的な目安」です。航空会社や空港が定める規定が優先されます。</li>
+      <li>価格や運航スケジュールのように頻繁に変わる情報は扱いません。変わりにくい仕組みの部分だけを計算します。</li>
+      <li>「この場面も判定してほしい」という要望や、計算が実態と合わないと感じた点は<a href={withBase('/contact/')}>お問い合わせ</a>から知らせてください。確認のうえ直します。</li>
+    </ul>
+  </section>
+</BaseLayout>

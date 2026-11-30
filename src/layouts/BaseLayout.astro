@@ -15,9 +15,11 @@ interface Props {
   wide?: boolean;
   /** ヘッダーのカテゴリナビに現在位置を出す */
   currentCategory?: Category;
+  /** カテゴリ以外のナビ項目(道具箱)に現在位置を出す */
+  currentNav?: 'tools';
 }
 
-const { title, description, path = '/', wide = false, currentCategory } = Astro.props;
+const { title, description, path = '/', wide = false, currentCategory, currentNav } = Astro.props;
 const canonical = Astro.site ? new URL(withBase(path), Astro.site).href : withBase(path);
 const fullTitle = path === '/' ? siteConfig.title : `${title} | ${siteConfig.title}`;
 const ogType = path.startsWith('/posts/') ? 'article' : 'website';
@@ -59,7 +61,7 @@ const ogType = path.startsWith('/posts/') ? 'article' : 'website';
     )}
   </head>
   <body>
-    <SiteHeader currentCategory={currentCategory} />
+    <SiteHeader currentCategory={currentCategory} currentNav={currentNav} />
     <slot name="before-main" />
     <main class:list={['container', { 'container--wide': wide }]}>
       <slot />
