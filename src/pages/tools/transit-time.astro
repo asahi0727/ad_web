@@ -1,0 +1,106 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { TOOLS } from '../../lib/tools/index';
+
+const tool = TOOLS.find((t) => t.id === 'transit-time')!;
+---
+<ToolLayout tool={tool}>
+  <div class="tool">
+    <form class="tool-form" id="transit-form" novalidate>
+      <fieldset>
+        <legend>時刻</legend>
+        <div class="tool-form__row">
+          <label>前の便の到着時刻<input type="time" name="arrival" value="10:00" required /></label>
+          <label>次の便の出発時刻<input type="time" name="departure" value="11:30" required /></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>乗り継ぎの種類</legend>
+        <label>路線の組み合わせ
+          <select name="legs">
+            <option value="dom-dom">国内線 → 国内線</option>
+            <option value="dom-intl">国内線 → 国際線</option>
+            <option value="intl-dom">国際線 → 国内線</option>
+            <option value="intl-intl">国際線 → 国際線</option>
+          </select>
+        </label>
+        <div class="tool-form__choices" role="radiogroup" aria-label="航空券の買い方">
+          <span class="tool-form__choices-label">航空券の買い方</span>
+          <label><input type="radio" name="ticket" value="through" checked /> 同じ予約(通し)</label>
+          <label><input type="radio" name="ticket" value="separate" /> 別々に購入(別切り)</label>
+        </div>
+        <div class="tool-form__choices" role="radiogroup" aria-label="ターミナル">
+          <span class="tool-form__choices-label">到着と出発のターミナル</span>
+          <label><input type="radio" name="terminal" value="same" checked /> 同じ</label>
+          <label><input type="radio" name="terminal" value="different" /> 違う</label>
+          <label><input type="radio" name="terminal" value="unknown" /> 分からない</label>
+        </div>
+        <label class="tool-form__check"><input type="checkbox" name="checkedBag" /> 預け荷物がある</label>
+      </fieldset>
+    </form>
+
+    <section class="tool-board" id="transit-result" aria-live="polite">
+      <noscript><p>この道具は JavaScript が有効なブラウザで動きます。</p></noscript>
+    </section>
+  </div>
+
+  <section class="section">
+    <h2 class="section-title">この道具の考え方</h2>
+    <p>乗り継ぎに必要な時間は、「飛行機を降りてから次の搭乗口に着くまでに何をするか」で決まります。同じ予約で国内線どうしなら、降りて歩くだけです。国際線から国内線へ移る場合は入国審査と税関、預け荷物の受け取りと再度の預け入れが加わります。別々に買った航空券では、チェックインと保安検査をもう一度やり直します。この道具は、それぞれの手続きに一般的にかかる時間を足し上げ、到着から出発までの時間と比べています。</p>
+    <p>判定は 3 段階です。「余裕あり」は目安の時間に加えて 30 分以上の遅れに耐えられる状態、「ぎりぎり」は目安は満たすものの遅延に弱い状態、「足りない可能性が高い」は目安に届いていない状態です。航空会社が同じ予約として売っている乗り継ぎは、各社が定める最低乗継時間を満たしているので、ここで「ぎりぎり」と出ても航空会社としては成立しています。その場合は、遅れたときに振り替えてもらえることを前提に、荷物を少なくする、座席を前方にするなどの備えに使ってください。</p>
+    <h3>よくあるつまずき</h3>
+    <ul>
+      <li><strong>別切りで時間を詰めすぎる</strong>: 前の便が遅れても次の便は待ちません。別切りのときは「余裕あり」が出る時間を選ぶのが安全です。</li>
+      <li><strong>ターミナルが違うことに気づかない</strong>: 同じ空港でも航空会社によってターミナルが違います。搭乗券や航空会社のサイトで、到着と出発の両方を確認してください。</li>
+      <li><strong>国際線から国内線で荷物をピックアップし忘れる</strong>: 日本に到着したときは、通しの予約でも税関のために預け荷物を受け取ります。受け取り後に国内線のカウンターで預け直します。</li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { evaluateTransit, formatMinutes, VERDICT_LABEL, type Legs, type Terminal, type Ticket } from '../../lib/tools/transit';
+
+  const form = document.getElementById('transit-form') as HTMLFormElement;
+  const out = document.getElementById('transit-result') as HTMLElement;
+
+  function esc(s: string): string {
+    return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+  }
+
+  function render() {
+    const data = new FormData(form);
+    const result = evaluateTransit({
+      arrival: String(data.get('arrival') ?? ''),
+      departure: String(data.get('departure') ?? ''),
+      legs: String(data.get('legs')) as Legs,
+      ticket: String(data.get('ticket')) as Ticket,
+      terminal: String(data.get('terminal')) as Terminal,
+      checkedBag: data.get('checkedBag') === 'on',
+    });
+    if ('error' in result) {
+      out.innerHTML = `<p class="tool-board__error">${esc(result.error)}</p>`;
+      return;
+    }
+    const label = VERDICT_LABEL[result.verdict];
+    const rows = result.items.map((i) => `<tr><td>${esc(i.label)}</td><td>${esc(formatMinutes(i.minutes))}</td></tr>`).join('');
+    const notes = result.notes.map((n) => `<li>${esc(n)}</li>`).join('');
+    out.innerHTML = `
+      <div class="tool-board__verdict tool-board__verdict--${result.verdict}">
+        <span class="tool-board__verdict-title">${esc(label.title)}</span>
+        <span class="tool-board__verdict-body">${esc(label.body)}</span>
+      </div>
+      <dl class="tool-board__stats">
+        <div><dt>乗り継ぎに使える時間</dt><dd>${esc(formatMinutes(result.available))}</dd></div>
+        <div><dt>目安として必要な時間</dt><dd>${esc(formatMinutes(result.required))}</dd></div>
+        <div><dt>遅延に備えたい上乗せ</dt><dd>${esc(formatMinutes(result.buffer))}</dd></div>
+      </dl>
+      <table class="tool-board__table"><caption>必要時間の内訳(目安)</caption><tbody>${rows}</tbody></table>
+      ${notes ? `<ul class="tool-board__notes">${notes}</ul>` : ''}
+    `;
+  }
+
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  render();
+</script>

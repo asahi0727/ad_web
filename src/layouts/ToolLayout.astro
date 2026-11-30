@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { postSlug, postPath } from '../lib/posts';
+import { renderToolIcon, TOOLS, type ToolMeta } from '../lib/tools/index';
+import { withBase } from '../lib/url';
+
+interface Props {
+  tool: ToolMeta;
+}
+const { tool } = Astro.props;
+
+const all = await getCollection('posts', ({ data }) => !data.draft);
+const related = tool.related
+  .map((slug) => all.find((entry) => postSlug(entry.id) === slug))
+  .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+const others = TOOLS.filter((t) => t.id !== tool.id);
+---
+<BaseLayout title={tool.name} description={tool.description} path={tool.path} currentNav="tools">
+  <header class="sign-panel sign-panel--plain" slot="before-main">
+    <div class="container sign-panel__inner">
+      <div>
+        <a class="sign-panel__cat" href={withBase('/tools/')}>道具箱</a>
+        <h1 class="sign-panel__title">{tool.name}</h1>
+        <p class="sign-panel__lead">{tool.lead}</p>
+      </div>
+      <Fragment set:html={renderToolIcon(tool, 96, 'sign-panel__pict')} />
+    </div>
+  </header>
+
+  <slot />
+
+  <p class="tool-disclaimer">この道具が示すのは一般的な目安です。航空会社や空港の規定、搭乗日の状況によって結果は変わります。最終的な判断は航空会社の案内で確認してください。</p>
+
+  {related.length > 0 && (
+    <section class="section" aria-labelledby="tool-related">
+      <h2 class="section-title" id="tool-related">あわせて読みたい</h2>
+      <ul class="tool-related">
+        {related.map((entry) => (
+          <li><a href={withBase(postPath(entry.id))}>{entry.data.title}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="tool-others">
+    <h2 class="section-title" id="tool-others">ほかの道具</h2>
+    <ul class="tool-cards">
+      {others.map((t) => (
+        <li>
+          <a href={withBase(t.path)}>
+            <Fragment set:html={renderToolIcon(t, 36, 'tool-cards__icon')} />
+            <span><span class="tool-cards__name">{t.name}</span><span class="tool-cards__lead">{t.lead}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

@@ -88,6 +88,7 @@ Wikimedia Commons の自由ライセンス写真を `scripts/photo.mjs` で取�
 
 - `npm run dev` でローカル確認、`npm test` で単体テスト、`npm run build` でビルド
 - 設定は `site.config.ts` に集約。アフィリエイト ID や AdSense ID はここに書く
+- 道具箱(計算ツール)は `src/pages/tools/` と `src/lib/tools/`。計算ロジックは `src/lib/tools/*.ts` の純関数に置き、`tests/tools-*.test.ts` でテストする。ツールの一覧は `src/lib/tools/index.ts` の `TOOLS`。定期実行の記事エージェントはここを触らない
 - 内部リンクは必ず `withBase()` を通す(GitHub Pages のサブパス配信)
 - Astro 7 の Rust コンパイラは閉じタグ必須。`.astro` では void 要素以外を必ず閉じる
 - Git Bash(Windows)で `BASE_PATH=/ad_web npm run build` のように環境変数を渡すときは `MSYS_NO_PATHCONV=1` を先頭に付ける(パス変換で `/ad_web` が壊れるため)

@@ -6,8 +6,10 @@ import { CATEGORIES, CATEGORY_KEYS, type Category } from '../lib/categories';
 interface Props {
   /** 現在表示中のカテゴリ(ナビの現在位置表示に使う) */
   currentCategory?: Category;
+  /** カテゴリ以外のナビ項目の現在位置 */
+  currentNav?: 'tools';
 }
-const { currentCategory } = Astro.props;
+const { currentCategory, currentNav } = Astro.props;
 ---
 <header class="sign-bar">
   <div class="container container--wide">
@@ -24,6 +26,7 @@ const { currentCategory } = Astro.props;
       {CATEGORY_KEYS.map((key) => (
         <a href={withBase(`/category/${key}/`)} aria-current={key === currentCategory ? 'page' : undefined}>{CATEGORIES[key].label}</a>
       ))}
+      <a class="sign-nav__tools" href={withBase('/tools/')} aria-current={currentNav === 'tools' ? 'page' : undefined}>道具箱</a>
     </nav>
   </div>
 </header>

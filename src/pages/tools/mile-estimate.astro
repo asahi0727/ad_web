@@ -1,0 +1,107 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { TOOLS } from '../../lib/tools/index';
+import { ACCRUAL_RATES, ROUTE_PRESETS } from '../../lib/tools/miles';
+
+const tool = TOOLS.find((t) => t.id === 'mile-estimate')!;
+---
+<ToolLayout tool={tool}>
+  <div class="tool">
+    <form class="tool-form" id="miles-form" novalidate>
+      <fieldset>
+        <legend>路線</legend>
+        <label>代表的な路線から選ぶ
+          <select name="preset">
+            <option value="">(手入力)</option>
+            {ROUTE_PRESETS.map((p) => <option value={p.miles} selected={p.id === 'hnd-fuk'}>{p.label}({p.miles} マイル)</option>)}
+          </select>
+        </label>
+        <label>片道の区間マイル<input type="number" name="sector" inputmode="numeric" min="1" step="1" value="567" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>運賃と条件</legend>
+        <label>積算率
+          <select name="rate">
+            {ACCRUAL_RATES.map((r) => <option value={r} selected={r === 75}>{r}%</option>)}
+          </select>
+        </label>
+        <label>ボーナス率(%。上級会員などの加算。無ければ 0)<input type="number" name="bonus" inputmode="numeric" min="0" step="5" value="0" /></label>
+        <label>人数<input type="number" name="people" inputmode="numeric" min="1" step="1" value="1" /></label>
+        <label class="tool-form__check"><input type="checkbox" name="roundTrip" checked /> 往復で計算する</label>
+        <label>比べたい必要マイル(任意)<input type="number" name="target" inputmode="numeric" min="1" step="100" placeholder="例: 12000" /></label>
+      </fieldset>
+    </form>
+
+    <section class="tool-board" id="miles-result" aria-live="polite">
+      <noscript><p>この道具は JavaScript が有効なブラウザで動きます。</p></noscript>
+    </section>
+  </div>
+
+  <section class="section">
+    <h2 class="section-title">この道具の考え方</h2>
+    <p>搭乗で貯まるマイルは「区間マイル × 積算率」が基本です。区間マイルは路線ごとに決まった距離で、JAL と ANA でほぼ共通です。積算率は買った運賃の種類で決まり、割引が大きい運賃ほど低く、変更しやすい運賃ほど高くなります。上級会員などのボーナスは、この基本マイルに対して一定の割合で上乗せされます。この道具はその計算を往復・人数分まで合計し、必要マイルを入れた場合はその何パーセントに当たるかを示します。</p>
+    <p>運賃ごとの積算率は航空会社の運賃一覧に書かれています。ここに載せている路線以外は、航空会社のサイトで区間マイルを調べて手入力してください。小数点以下は切り捨てています。</p>
+    <h3>よくあるつまずき</h3>
+    <ul>
+      <li><strong>往復を片道と間違える</strong>: 区間マイルは片道の数字です。往復なら 2 倍になります。</li>
+      <li><strong>安い運賃の積算率を 100% だと思っている</strong>: 割引運賃は 50〜75% が一般的です。同じ路線でも貯まるマイルは運賃で大きく変わります。</li>
+      <li><strong>ボーナスの計算元を誤解する</strong>: ボーナスは基本マイルに対する割合です。区間マイルにそのまま掛けるわけではありません。</li>
+      <li><strong>クレジットカードやキャンペーンの加算を足し忘れる</strong>: この道具は搭乗分だけを計算します。そのほかの加算は別に足してください。</li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { evaluateMiles } from '../../lib/tools/miles';
+
+  const form = document.getElementById('miles-form') as HTMLFormElement;
+  const out = document.getElementById('miles-result') as HTMLElement;
+  const preset = form.elements.namedItem('preset') as HTMLSelectElement;
+  const sector = form.elements.namedItem('sector') as HTMLInputElement;
+
+  function esc(s: string): string {
+    return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+  }
+  const fmt = (n: number) => n.toLocaleString('ja-JP');
+
+  function render() {
+    const data = new FormData(form);
+    const targetRaw = String(data.get('target') ?? '').trim();
+    const result = evaluateMiles({
+      sectorMiles: Number(data.get('sector')),
+      ratePercent: Number(data.get('rate')),
+      bonusPercent: Number(data.get('bonus') || 0),
+      roundTrip: data.get('roundTrip') === 'on',
+      people: Number(data.get('people')),
+      targetMiles: targetRaw === '' ? undefined : Number(targetRaw),
+    });
+    if ('error' in result) {
+      out.innerHTML = `<p class="tool-board__error">${esc(result.error)}</p>`;
+      return;
+    }
+    const target = result.targetRatio === null ? '' : `<div><dt>必要マイルに対して</dt><dd>${esc(String(result.targetRatio))}%</dd></div>`;
+    out.innerHTML = `
+      <div class="tool-board__verdict tool-board__verdict--ok">
+        <span class="tool-board__verdict-title">${esc(fmt(result.total))} マイル</span>
+        <span class="tool-board__verdict-body">${result.segments === 2 ? '往復' : '片道'}・${esc(String(Number(data.get('people'))))} 人分の合計(目安)</span>
+      </div>
+      <dl class="tool-board__stats">
+        <div><dt>1 区間の基本マイル</dt><dd>${esc(fmt(result.perSegmentBase))}</dd></div>
+        <div><dt>1 区間のボーナス</dt><dd>${esc(fmt(result.perSegmentBonus))}</dd></div>
+        <div><dt>1 人分の合計</dt><dd>${esc(fmt(result.perPerson))}</dd></div>
+        ${target}
+      </dl>
+    `;
+  }
+
+  preset.addEventListener('change', () => {
+    if (preset.value !== '') sector.value = preset.value;
+    render();
+  });
+  sector.addEventListener('input', () => {
+    if (preset.value !== '' && preset.value !== sector.value) preset.value = '';
+  });
+  form.addEventListener('input', render);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  render();
+</script>
