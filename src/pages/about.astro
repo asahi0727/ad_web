@@ -2,31 +2,61 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../../site.config';
 import { PHOTOS, PHOTO_KEYS } from '../lib/photos';
+import { withBase } from '../lib/url';
+
+const social = [
+  { label: 'X(旧 Twitter)', url: siteConfig.social.x },
+  { label: 'Instagram', url: siteConfig.social.instagram },
+].filter((s) => s.url);
 ---
-<BaseLayout title="運営者情報" description={`${siteConfig.title}の運営者情報と、このサイトの方針について`} path="/about/">
+<BaseLayout title="運営者情報" description={`${siteConfig.title}の運営者、サイトの目的、記事の作り方と編集方針、訂正の受け付け方について`} path="/about/">
   <h1 class="page-title">運営者情報</h1>
-  <p><strong>サイト名:</strong> {siteConfig.title}</p>
-  <p><strong>運営:</strong> {siteConfig.author}</p>
+  <dl class="profile">
+    <div><dt>サイト名</dt><dd>{siteConfig.title}</dd></div>
+    <div><dt>運営者</dt><dd>{siteConfig.operatorName}(個人)</dd></div>
+    <div><dt>開設</dt><dd>2026 年 9 月</dd></div>
+    <div><dt>連絡先</dt><dd><a href={withBase('/contact/')}>お問い合わせフォーム</a></dd></div>
+    {social.length > 0 && (
+      <div><dt>SNS</dt><dd>{social.map((s, i) => <>{i > 0 && ' / '}<a href={s.url} target="_blank" rel="noopener me">{s.label}</a></>)}</dd></div>
+    )}
+  </dl>
+
   <h2>運営者について</h2>
-  <p>ちょっとした旅好きの個人が運営しています。年に数回、国内線や近場の海外へ飛行機で出かける程度の、ごく普通の利用者です。航空会社や旅行会社の関係者ではありません。</p>
-  <p>旅のたびに「これは先に知っておきたかった」と思うことが出てきます。空港での時間配分、ラウンジの場所、マイルの仕組み、荷物の詰め方。そうした「調べると分かるけれど、まとめて書いてある場所が少ない」情報を、同じ利用者の目線で手軽に読める形にして発信するのがこのサイトの目的です。</p>
+  <p>{siteConfig.operatorName}といいます。年に数回、国内線や近場の海外へ飛行機で出かける、ごく普通の利用者です。航空会社や旅行会社の関係者ではなく、特定の会社やサービスの宣伝を目的にはしていません。</p>
+  <p>旅のたびに「これは先に知っておきたかった」と思うことが出てきます。空港での時間配分、ラウンジの場所、マイルの仕組み、荷物の詰め方。そうした「調べると分かるけれど、まとめて書いてある場所が少ない」情報を、同じ利用者の目線で手軽に読める形にして残すのがこのサイトの目的です。</p>
+
   <h2>このサイトについて</h2>
   <p>{siteConfig.description}</p>
-  <h3>記事の作り方</h3>
   <ul>
-    <li>記事は AI を活用して下書きを作成し、運営者が内容を確認したうえで公開しています。公式サイトや報道をもとに書き、確認できなかった点は断定を避けています。</li>
-    <li>価格、運賃、キャンペーン期限、運航スケジュールなど、すぐに変わる情報は原則として書きません。仕組み、選び方、判断の目安といった、時間が経っても役立つ内容を中心にしています。</li>
-    <li>「初めての人が迷いやすいところ」を優先して取り上げます。専門用語は本文で説明し、比較は表に整理します。</li>
-    <li>内容に誤りを見つけた場合や、取り上げてほしい話題があれば、お問い合わせページから連絡してください。確認のうえ訂正・追記します。</li>
+    <li><strong>記事</strong>: 空港ラウンジ、マイル、機材・座席、国内旅行、海外旅行、旅行グッズの 6 カテゴリ。週 2 回のペースで追加しています</li>
+    <li><strong>道具箱</strong>: 乗り継ぎ時間の余裕、機内持ち込みサイズ、貯まるマイルを数値で確かめる<a href={withBase('/tools/')}>計算ツール</a>。登録や保存はありません</li>
   </ul>
+
+  <h2>記事の作り方と編集方針</h2>
+  <ul>
+    <li><strong>AI の利用について</strong>: 記事の下書きは AI(文章生成ツール)を活用して作成し、運営者が内容を確認したうえで公開しています。公式サイトや報道をもとに書き、確認できなかった点は断定を避けています。AI が作った文章をそのまま載せることはしません。</li>
+    <li><strong>書かないこと</strong>: 価格、運賃、キャンペーン期限、運航スケジュールなど、すぐに変わる情報は原則として書きません。仕組み、選び方、判断の目安といった、時間が経っても役立つ内容を中心にしています。</li>
+    <li><strong>優先すること</strong>: 「初めての人が迷いやすいところ」を優先して取り上げます。専門用語は本文で説明し、比較は表に整理し、記事ごとに「よくある失敗」と「よくある質問」を置いています。</li>
+    <li><strong>体験談について</strong>: 実際に行った・使ったという体験談の体裁はとりません。読者の判断材料になる仕組みの説明に絞っています。</li>
+    <li><strong>訂正と更新</strong>: 内容に誤りを見つけた場合や、取り上げてほしい話題があれば、<a href={withBase('/contact/')}>お問い合わせ</a>から連絡してください。確認のうえ訂正・追記し、大きな変更は記事の更新日に反映します。</li>
+  </ul>
+
+  <h2>サイトの歩み</h2>
+  <ul>
+    <li>2026 年 9 月: サイトを開設。空港ラウンジとマイルの基本から記事を公開</li>
+    <li>2026 年 10 月: 独自ドメイン soratabi-techo.com に移行</li>
+    <li>2026 年 11 月: 全記事の構成を「よくある失敗」「よくある質問」付きに統一。道具箱(計算ツール)を公開</li>
+  </ul>
+
   <h2>広告について</h2>
-  <p>当サイトはアフィリエイトプログラムに参加しており、記事内のリンクから商品やサービスを申し込まれた場合に運営者が報酬を受け取ることがあります。該当する箇所には [PR] の表記をしています。</p>
+  <p>当サイトはアフィリエイトプログラムに参加しており、記事内のリンクから商品やサービスを申し込まれた場合に運営者が報酬を受け取ることがあります。該当する箇所には [PR] の表記をしています。広告の有無で記事の内容や評価を変えることはありません。詳しくは<a href={withBase('/privacy/')}>プライバシーポリシー</a>をご覧ください。</p>
+
   <h2>写真について</h2>
-  <p>サイト内の写真は Wikimedia Commons で公開されている自由ライセンスの作品を、サイズ調整とトリミングをして使用しています。</p>
+  <p>サイト内の写真は Wikimedia Commons で公開されている自由ライセンスの作品を、サイズ調整とトリミングをして使用しています。各記事の写真は記事内にクレジットを表示しています。カテゴリの写真は次のとおりです。</p>
   <ul class="credits">
     {PHOTO_KEYS.map((key) => (
       <li>
-        <img class="credits__thumb" src={PHOTOS[key].srcSmall} alt="" width="800" height="350" loading="lazy" decoding="async" />
+        <img class="credits__thumb" src={withBase(PHOTOS[key].srcSmall)} alt="" width="800" height="350" loading="lazy" decoding="async" />
         <span>
           {PHOTOS[key].alt}<br />
           撮影: {PHOTOS[key].author} / <a href={PHOTOS[key].licenseUrl} target="_blank" rel="noopener">{PHOTOS[key].license}</a> / <a href={PHOTOS[key].source} target="_blank" rel="noopener">Wikimedia Commons</a>

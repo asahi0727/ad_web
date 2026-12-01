@@ -1,3 +1,7 @@
+---
+import { withBase } from '../lib/url';
+import { siteConfig } from '../../site.config';
+---
 <aside class="ai-notice">
-  この記事は AI を活用して執筆し、運営者が内容を確認のうえ公開しています。価格・運航情報・キャンペーン内容などは変更されることがあるため、必ず各公式サイトで最新情報をご確認ください。
+  この記事は {siteConfig.operatorName} が確認のうえ公開しています。記事の作り方と編集方針は<a href={withBase('/about/')}>運営者情報</a>に、誤りの指摘や要望は<a href={withBase('/contact/')}>お問い合わせ</a>にまとめています。価格・運航情報などは変わることがあるため、各公式サイトで最新情報をご確認ください。
 </aside>
