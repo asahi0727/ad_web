@@ -7,7 +7,6 @@
 
 - [miles] ポイントサイト経由でマイルを貯める仕組みと注意点
 - [domestic] 国内線で預け荷物と機内持ち込みを分ける考え方
-- [overseas] 海外のホテル予約サイトの選び方。比較するときの観点
 - [domestic] 国内線の手荷物ルールの基本。機内持ち込みと預け荷物のサイズ・重さ・個数の考え方
 - [overseas] 海外旅行の両替と支払いの考え方。現金・クレジットカード・デビットの使い分け
 - [lounge] ラウンジの使い方のマナーと持ち込み。初めて入るときに迷うこと
@@ -46,6 +45,7 @@
 - 2026-11-16 [aircraft] 機内の乾燥・気圧・耳の痛みへの対処。体への負担を減らす過ごし方 → `2026-11-16-cabin-dryness-and-ear-pain-care`
 - 2026-11-26 [lounge] 成田空港のラウンジの種類と場所の整理 → `2026-11-26-narita-lounge-guide`
 - 2026-11-30 [overseas] 海外でスマートフォンを使う方法の比較。ローミング、SIM、eSIM、Wi-Fi ルーターの選び方 → `2026-11-30-overseas-smartphone-connectivity-guide`
+- 2026-12-07 [overseas] 海外のホテル予約サイトの選び方。比較するときの観点 → `2026-12-07-overseas-hotel-booking-site-selection-guide`
 
 ## 失敗メモ
 
